@@ -50,9 +50,22 @@ from the desktop has none). `-file`, `-deh`, `-warp`, `-skill`,
   frames come. They are mono: stereo separation is not heard. A plain ST
   has no DMA sound and no effects.
 - **Music** is Chocolate Doom's OPL music (the GENMIDI instruments,
-  `snd_musicdevice 3`), played on the YM2149 through STDL's OPL mapping:
-  a three-voice square-wave cover of the FM music, on every machine. It
-  runs from the VBL, so it keeps its tempo too.
+  `snd_musicdevice 3`). With
+  [MD/SideBlaster](https://neilrackett.com/atarist/md-sideblaster) on a
+  SidecarTridge Multi-device it plays on that real OPL, as on a PC with
+  an AdLib or Sound Blaster, mixed into the effects' DMA sound. Without
+  it, it plays on the YM2149 through STDL's OPL mapping: a three-voice
+  square-wave cover of the FM music, on every machine. It runs from the
+  VBL, so it keeps its tempo too, and each event's writes are an
+  `STDL_OplDelay` apart, so the FM music keeps its timing within a VBL.
+- **The balance on FM.** MD/SideBlaster's mix leaves itself room for all
+  its channels, so Doom's FM music came out 18 dB under a fight's effects
+  with both at 8. The music's output operators are played 6 dB louder
+  (`opl_atari.c`: an output operator's level is its output's alone, so
+  the sound is the same; near full music volume, where they are already
+  at full, less), and the effects half as loud as on the YM. In EmuMD,
+  demo 1's music is then about 6 dB under its effects, as in TTDOOM.
+  Heretic, Hexen and Strife get the same, unmeasured.
 - **Controls**: the keyboard, the mouse, and the joystick port (or an
   Xpad pad), which is on from the start as a game controller.
 - **The game is exact.** Demos stay in sync: every optimisation below was
@@ -215,7 +228,7 @@ sources:
 | `i_atari.c` | the machine, the zone's size from the free memory |
 | `i_video_atari.c` | the screen: `i_video.c`'s interface on the add-on |
 | `i_sound_atari.c` | effects on STDL's voices |
-| `opl_atari.c` | an OPL driver that plays on the YM2149 |
+| `opl_atari.c` | an OPL driver on `STDL_OplWrite`: MD/SideBlaster's OPL, or the YM2149 |
 | `r_draw_m68k.h` | the 68020 column and span loops and their set-up, for every game's renderer |
 | `r_draw_m68k.c` | Doom's 68020 drawers, with its word colormaps and fuzz |
 | `atari_align.c` | the program moved onto a long, linked ahead of the C library's start |
@@ -271,3 +284,13 @@ timing, and `-paircheck` checks every frame that the view is in pairs
 wherever it is copied as pairs, printing the count of pairs that
 weren't at the end (none, for whole demos 1-3 of Doom and 1-2 of
 Heretic and Hexen, low detail at sizes 10 and 7).
+
+MD/SideBlaster's FM music (2026-12-16, STDL v1.42.0) was checked in
+[EmuMD](https://neilrackett.com/atarist/emumd), which runs the
+Multi-device's firmware beside Hatari: `DOOM_TT.TOS` on a TT, demo 1
+recorded with the music alone and the effects alone (`sfx_volume` and
+`music_volume` in `DEFAULT.CFG`) for the balance, and the YM's music in
+plain Hatari as before. From md-sideblaster, `emu/emumd/tools/mdfw run
+--harddrive DIR --machine tt -O pads=$PWD/emu/pads.txt -- --fast-forward
+off ...`, with the program and the IWAD in DIR. Not yet heard on
+hardware.

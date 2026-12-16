@@ -29,6 +29,7 @@
 #include <string.h>
 #include <mint/cookie.h>
 
+#include <stdl/stdl_opl.h>
 #include <stdl/stdl_voice.h>
 
 #include "doomtype.h"
@@ -273,7 +274,10 @@ static int ChooseVoice(void)
     return best;
 }
 
-// Doom's volume, 0-127, as a voice's, 0-64
+// Doom's volume, 0-127, as a voice's, 0-64. Under MD/SideBlaster's FM
+// music half that: with its output operators 6 dB up as well
+// (opl_atari.c), the demos' music is then about 6 dB under a fight's
+// effects with both at 8, as in TTDOOM, rather than 18.
 static int VoiceVolume(int vol)
 {
     if (vol < 0)
@@ -285,7 +289,7 @@ static int VoiceVolume(int vol)
         vol = 127;
     }
 
-    return (vol + 1) >> 1;
+    return (vol + 1) >> (STDL_OplIsFM() ? 2 : 1);
 }
 
 static void I_Atari_UpdateSoundParams(int handle, int vol, int sep)
